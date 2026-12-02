@@ -1,0 +1,32 @@
+name: Publish index
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/**", "scripts/**", "keys/**", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-index
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Build and sign index.json
+        run: node scripts/build-index.mjs
+        env:
+          REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+      - name: Commit the signed index
+        run: |
+          git add index.json index.json.sig
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(index): rebuild signed index"
+          git push

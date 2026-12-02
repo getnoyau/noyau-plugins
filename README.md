@@ -1,0 +1,73 @@
+# Noyau plugin catalogue
+
+The signed list of community plugins that Noyau offers in **Administration › Plugins › Install › Noyau catalogue**.
+
+Noyau downloads `index.json` and `index.json.sig` from this repository. It checks the Ed25519 signature against the key built into Noyau, then installs the exact commit listed. A plugin is never fetched from a branch, so a later push to a plugin repository changes nothing until a new version is added here.
+
+## Publish a plugin
+
+1. Start from [noyau-plugin-template](https://github.com/getnoyau/noyau-plugin-template). Validate it locally with `npx noyau-plugin validate`, then try it in Noyau (Install › Git).
+2. Push a commit of your public repository and copy its full 40-character hash.
+3. Open a pull request here that adds:
+
+```text
+plugins/<id>/plugin.json
+plugins/<id>/versions/<version>.json
+```
+
+`plugin.json`:
+
+```json
+{
+  "id": "standup",
+  "name": "Standup",
+  "description": "Collects each agent's daily standup into one note.",
+  "repository": "https://github.com/you/noyau-standup",
+  "maintainers": ["your-github-login"],
+  "categories": ["productivity"],
+  "network": { "api.example.org": "Posts the summary to the team chat." }
+}
+```
+
+`versions/1.0.0.json`:
+
+```json
+{
+  "version": "1.0.0",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "license": "MIT",
+  "noyau": ">=0.286.0",
+  "permissions": ["notes:read", "network:api.example.org"],
+  "publishedAt": "2026-12-03T00:00:00Z"
+}
+```
+
+For a new version, add one more file under `versions/`. Earlier files never change.
+
+## What the check verifies
+
+The **Validate** workflow runs on every pull request. It uses the scripts of `main`, so a pull request cannot change its own check. It downloads the pinned commit and never runs its code.
+
+| Rule | Detail |
+|---|---|
+| Ownership | Only logins listed in `maintainers` can change an entry. |
+| Immutable versions | A published version file cannot be edited or deleted; set `"yanked": true` to withdraw it. |
+| Manifest | `noyau-plugin.json` at that commit is valid, and its `id`, `version`, `license`, `noyau` and `permissions` match the entry. |
+| Licence | OSI-approved SPDX identifier. |
+| Source only | No binaries, no minified bundles, 5 MB per file, 20 MB in total. Images and fonts are allowed. |
+| Network | Every `network:<host>` permission has a reason in `plugin.json`. |
+| Reserved names | The `noyau-` prefix is reserved for plugins hosted by `github.com/getnoyau`. |
+
+A catalogue maintainer then reviews the code and the permissions before merging. The catalogue lowers risk but does not make a plugin safe. Noyau still shows every permission before installation.
+
+## How the index is signed
+
+After a merge, the **Publish index** workflow runs `scripts/build-index.mjs`. It signs `index.json` with the `REGISTRY_SIGNING_KEY` secret and commits the signed index. The matching public key is `keys/registry.pub`, which is also built into Noyau. Pull requests from forks never receive the secret.
+
+## Report a plugin
+
+Open an issue with the **Report a plugin** form. For a vulnerability in a plugin, write to the plugin's maintainers. For a vulnerability in Noyau itself, use [GitHub's private reporting](https://github.com/getnoyau/noyau/security/advisories/new).
+
+## Licence
+
+Catalogue scripts: MIT. Each plugin keeps its own licence.

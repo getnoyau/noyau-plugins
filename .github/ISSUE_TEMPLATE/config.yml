@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue in Noyau
+    url: https://github.com/getnoyau/noyau/security/advisories/new
+    about: Report it privately.
+  - name: Questions about writing a plugin
+    url: https://github.com/getnoyau/noyau/discussions
+    about: Ask in Noyau discussions.

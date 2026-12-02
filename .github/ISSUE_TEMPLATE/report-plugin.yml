@@ -1,0 +1,31 @@
+name: Report a plugin
+description: A listed plugin is broken, misleading, abandoned or harmful.
+labels: ["report"]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin id and version
+      placeholder: standup 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - Broken in the current Noyau
+        - Does more than its permissions say
+        - Misleading name or description
+        - Abandoned (no answer from the maintainers)
+        - Licence problem
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw, and how to reproduce it. Do not paste secrets.
+    validations:
+      required: true

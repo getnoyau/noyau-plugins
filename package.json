@@ -1,0 +1,16 @@
+{
+  "name": "noyau-plugins",
+  "private": true,
+  "type": "module",
+  "description": "Signed catalogue of community plugins for Noyau.",
+  "license": "MIT",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build-index.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@noyau/plugin-sdk": "github:getnoyau/noyau-plugin-sdk#v0.1.0"
+  },
+  "engines": { "node": ">=20" }
+}
