@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { buildIndex, changedVersions, checkChange, checkEntry, checkPackage, compareVersions, readCatalog, serializeIndex, signIndex, verifyIndex } from "./lib.mjs";
+import { buildIndex, changedVersions, checkChange, checkEntry, checkImage, checkPackage, compareVersions, readCatalog, serializeIndex, signIndex, verifyIndex } from "./lib.mjs";
 
 const COMMIT = "c".repeat(40);
 const meta = (extra = {}) => ({ id: "standup", name: "Standup", description: "Daily standup notes.", repository: "https://github.com/atlas/noyau-standup", maintainers: ["atlas"], categories: ["productivity"], network: { "api.example.org": "Posts the summary to the team chat." }, ...extra });
@@ -61,11 +61,36 @@ test("package: manifest must match the entry; binaries, minified code and size a
   const manifest = { manifestVersion: 1, id: "standup", version: "1.0.0", license: "MIT", noyau: ">=0.286.0", permissions: ["notes:read"] };
   await fs.writeFile(path.join(dir, "noyau-plugin.json"), JSON.stringify(manifest));
   await fs.writeFile(path.join(dir, "server.js"), "export default {};\n");
-  await fs.writeFile(path.join(dir, "icon.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0]));
+  await fs.mkdir(path.join(dir, "ui"));
+  await fs.writeFile(path.join(dir, "ui", "icon.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]));
   const validateManifest = (raw, options) => ({ errors: raw.id.startsWith("noyau-") && !options.official ? ["reserved"] : [] });
   assert.deepEqual(await checkPackage(dir, "standup", version(), { validateManifest }), []);
   await fs.writeFile(path.join(dir, "tool.exe"), Buffer.from([0x4d, 0x5a, 0]));
   await fs.writeFile(path.join(dir, "bundle.js"), `${"x".repeat(3000)}\n`);
   const errors = await checkPackage(dir, "standup", version({ version: "1.0.1", permissions: [] }), { validateManifest });
   for (const pattern of [/tool\.exe looks binary/, /bundle\.js looks minified/, /manifest version/, /permissions differ/]) assert.ok(errors.some((error) => pattern.test(error)), pattern.source);
+});
+
+test("images: raster formats under ui/ or assets/, real signature, 512 KB each, 10 MB in all", async (t) => {
+  const webp = Buffer.concat([Buffer.from("RIFF\0\0\0\0WEBP", "latin1"), Buffer.alloc(8)]);
+  const avif = Buffer.concat([Buffer.from("\0\0\0\x1cftypavif", "latin1"), Buffer.alloc(8)]);
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0]);
+  assert.equal(checkImage("ui/a.webp", 100, webp), null);
+  assert.equal(checkImage("assets/b.avif", 100, avif), null);
+  assert.equal(checkImage("ui/photos/c.jpg", 100, jpg), null);
+  assert.match(checkImage("a.webp", 100, webp), /under ui\/ or assets\//);
+  assert.match(checkImage("ui/a.png", 100, jpg), /not a real png/);
+  assert.match(checkImage("ui/a.webp", 600 * 1024, webp), /over 512 KB/);
+
+  const dir = await tempDir(t);
+  const manifest = { manifestVersion: 1, id: "standup", version: "1.0.0", license: "MIT", noyau: ">=0.286.0", permissions: ["notes:read"] };
+  await fs.writeFile(path.join(dir, "noyau-plugin.json"), JSON.stringify(manifest));
+  await fs.mkdir(path.join(dir, "assets"));
+  for (let i = 0; i < 21; i += 1) await fs.writeFile(path.join(dir, "assets", `p${i}.webp`), Buffer.concat([webp, Buffer.alloc(500 * 1024)]));
+  await fs.writeFile(path.join(dir, "font.woff2"), Buffer.from("wOF2\0", "latin1"));
+  await fs.writeFile(path.join(dir, "logo.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n");
+  const errors = await checkPackage(dir, "standup", version(), { validateManifest: () => ({ errors: [] }) });
+  assert.ok(errors.some((error) => /images are over 10 MB/.test(error)));
+  assert.ok(errors.some((error) => /font\.woff2 looks binary/.test(error)));
+  assert.ok(!errors.some((error) => /logo\.svg/.test(error)));
 });
