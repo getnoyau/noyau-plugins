@@ -1,0 +1,16 @@
+{
+  "version": "2.0.1",
+  "commit": "c72c1725fe24148d827f668487dfb1811cc92aea",
+  "license": "AGPL-3.0-only",
+  "noyau": ">=0.288.0",
+  "permissions": [
+    "network:*.enablebanking.com",
+    "storage:large",
+    "storage:shared",
+    "secrets:account",
+    "returns",
+    "ai:complete",
+    "notifications"
+  ],
+  "publishedAt": "2026-12-03T03:15:00Z"
+}
