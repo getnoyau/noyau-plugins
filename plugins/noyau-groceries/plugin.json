@@ -1,0 +1,9 @@
+{
+  "id": "noyau-groceries",
+  "name": "Courses",
+  "description": "Menus de la semaine, liste de courses partagée par le foyer, recettes importées et prix datés des magasins.",
+  "repository": "https://github.com/getnoyau/noyau-groceries",
+  "maintainers": ["gniax"],
+  "categories": ["home"],
+  "network": { "*": "Open Prices API, store leaflets and price pages, and the public page of a recipe link the user pastes." }
+}
