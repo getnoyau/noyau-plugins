@@ -31,6 +31,43 @@
           "publishedAt": "2026-12-03T00:00:00Z"
         }
       ]
+    },
+    "noyau-groceries": {
+      "name": "Courses",
+      "description": "Menus de la semaine, liste de courses partagée par le foyer, recettes importées et prix datés des magasins.",
+      "repository": "https://github.com/getnoyau/noyau-groceries",
+      "categories": [
+        "home"
+      ],
+      "maintainers": [
+        "gniax"
+      ],
+      "versions": [
+        {
+          "version": "2.0.0",
+          "source": {
+            "git": "https://github.com/getnoyau/noyau-groceries.git",
+            "commit": "2822398e5c866a4ca3998dd6e24e0835730f4ce8"
+          },
+          "license": "AGPL-3.0-only",
+          "noyau": ">=0.288.0",
+          "permissions": [
+            "storage:shared",
+            "storage:large",
+            "network:*",
+            "web:read",
+            "web:capture",
+            "media:thumbnail",
+            "media:video",
+            "ai:complete",
+            "schedules",
+            "devices",
+            "sharing",
+            "notifications"
+          ],
+          "publishedAt": "2026-12-03T00:00:00Z"
+        }
+      ]
     }
   }
 }
