@@ -1,4 +1,36 @@
 {
   "format": 1,
-  "plugins": {}
+  "plugins": {
+    "noyau-calendar": {
+      "name": "Calendrier",
+      "description": "Agenda des tâches à échéance, abonnements iCal partageables entre comptes et export .ics.",
+      "repository": "https://github.com/getnoyau/noyau-calendar",
+      "categories": [
+        "productivity"
+      ],
+      "maintainers": [
+        "gniax"
+      ],
+      "versions": [
+        {
+          "version": "2.0.0",
+          "source": {
+            "git": "https://github.com/getnoyau/noyau-calendar.git",
+            "commit": "4e18c2376882721e15474aad7fa3d688ea9f71f1"
+          },
+          "license": "AGPL-3.0-only",
+          "noyau": ">=0.288.0",
+          "permissions": [
+            "todos:read",
+            "todos:write",
+            "projects:read",
+            "network:*",
+            "storage:shared",
+            "sharing"
+          ],
+          "publishedAt": "2026-12-03T00:00:00Z"
+        }
+      ]
+    }
+  }
 }
