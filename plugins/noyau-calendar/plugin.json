@@ -1,0 +1,9 @@
+{
+  "id": "noyau-calendar",
+  "name": "Calendrier",
+  "description": "Agenda des tâches à échéance, abonnements iCal partageables entre comptes et export .ics.",
+  "repository": "https://github.com/getnoyau/noyau-calendar",
+  "maintainers": ["gniax"],
+  "categories": ["productivity"],
+  "network": { "*": "Reads the iCal feeds (https) that each account subscribes to; the address is chosen by the user." }
+}
