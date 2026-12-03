@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "commit": "b1de8bd5dd455dfd2fd585f0f00260466657b550",
+  "commit": "4e18c2376882721e15474aad7fa3d688ea9f71f1",
   "license": "AGPL-3.0-only",
   "noyau": ">=0.288.0",
   "permissions": ["todos:read", "todos:write", "projects:read", "network:*", "storage:shared", "sharing"],
