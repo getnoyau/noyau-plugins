@@ -15,7 +15,26 @@ export const CATEGORIES = ["agents", "automation", "communication", "data", "dev
 // OSI-approved licences accepted in the catalogue (SPDX identifiers).
 export const LICENSES = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later", "EUPL-1.2", "0BSD", "Unlicense", "Zlib", "BlueOak-1.0.0"]);
 const TEXT = new Set([".js", ".mjs", ".cjs", ".jsx", ".tsx", ".json", ".md", ".txt", ".html", ".css", ".svg", ".yml", ".yaml", ".ts", ".map", ".csv", ".xml", ".toml", ".gitignore", ".gitattributes", ".npmignore", ".editorconfig", ""]);
-const MEDIA = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2"]);
+// Raster images only (SVG stays text: it can carry script), under ui/ or assets/, checked by their signature.
+export const MAX_IMAGE_BYTES = 512 * 1024;
+export const MAX_IMAGES_BYTES = 10 * 1024 * 1024;
+const IMAGE_DIRS = ["ui", "assets"];
+const IMAGES = {
+  ".png": (head) => head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  ".jpg": (head) => head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff,
+  ".jpeg": (head) => head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff,
+  ".webp": (head) => head.toString("latin1", 0, 4) === "RIFF" && head.toString("latin1", 8, 12) === "WEBP",
+  ".avif": (head) => head.toString("latin1", 4, 8) === "ftyp" && ["avif", "avis"].includes(head.toString("latin1", 8, 12)),
+};
+
+// One image file: allowed place, real format, size. Returns an error or null.
+export function checkImage(rel, size, head) {
+  const ext = path.extname(rel).toLowerCase();
+  if (!IMAGE_DIRS.includes(rel.split(/[\\/]/)[0])) return `${rel}: images belong under ui/ or assets/.`;
+  if (!IMAGES[ext](head)) return `${rel}: not a real ${ext.slice(1)} image.`;
+  if (size > MAX_IMAGE_BYTES) return `${rel}: image is over 512 KB.`;
+  return null;
+}
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
 
 export function compareVersions(a, b) {
@@ -87,18 +106,24 @@ export async function checkPackage(dir, id, version, { validateManifest }) {
   if (raw.noyau !== version.noyau) errors.push(`${id}@${version.version}: manifest noyau is "${raw.noyau}", entry says "${version.noyau}".`);
   const declared = [...new Set(raw.permissions || [])].sort().join(",");
   if (declared !== [...new Set(version.permissions || [])].sort().join(",")) errors.push(`${id}@${version.version}: permissions differ from the manifest (${declared || "none"}).`);
-  let total = 0;
+  let total = 0, images = 0;
   for (const file of await listFiles(dir)) {
     const stat = await fs.stat(file);
     const rel = path.relative(dir, file);
     total += stat.size;
     if (stat.size > MAX_FILE_BYTES) errors.push(`${id}@${version.version}: ${rel} is over 5 MB.`);
     const ext = path.extname(rel).toLowerCase();
-    if (MEDIA.has(ext)) continue;
     const head = (await fs.readFile(file)).subarray(0, 8192);
+    if (IMAGES[ext]) {
+      images += stat.size;
+      const problem = checkImage(rel, stat.size, head);
+      if (problem) errors.push(`${id}@${version.version}: ${problem}`);
+      continue;
+    }
     if (!TEXT.has(ext) || head.includes(0)) { errors.push(`${id}@${version.version}: ${rel} looks binary; ship source files only.`); continue; }
     if ([".js", ".mjs", ".cjs"].includes(ext) && (await fs.readFile(file, "utf8")).split("\n").some((line) => line.length > 2000)) errors.push(`${id}@${version.version}: ${rel} looks minified; ship readable source.`);
   }
+  if (images > MAX_IMAGES_BYTES) errors.push(`${id}@${version.version}: images are over 10 MB in all.`);
   if (total > MAX_PACKAGE_BYTES) errors.push(`${id}@${version.version}: package is over 20 MB.`);
   return errors;
 }
