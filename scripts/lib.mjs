@@ -14,7 +14,7 @@ export const MAX_PACKAGE_BYTES = 20 * 1024 * 1024;
 export const CATEGORIES = ["agents", "automation", "communication", "data", "developer", "finances", "home", "media", "productivity", "security", "themes", "other"];
 // OSI-approved licences accepted in the catalogue (SPDX identifiers).
 export const LICENSES = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later", "EUPL-1.2", "0BSD", "Unlicense", "Zlib", "BlueOak-1.0.0"]);
-const TEXT = new Set([".js", ".mjs", ".cjs", ".json", ".md", ".txt", ".html", ".css", ".svg", ".yml", ".yaml", ".ts", ".map", ".csv", ".xml", ".toml", ".gitignore", ".gitattributes", ".npmignore", ".editorconfig", ""]);
+const TEXT = new Set([".js", ".mjs", ".cjs", ".jsx", ".tsx", ".json", ".md", ".txt", ".html", ".css", ".svg", ".yml", ".yaml", ".ts", ".map", ".csv", ".xml", ".toml", ".gitignore", ".gitattributes", ".npmignore", ".editorconfig", ""]);
 const MEDIA = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2"]);
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
 
