@@ -54,7 +54,8 @@ The **Validate** workflow runs on every pull request. It uses the scripts of `ma
 | Immutable versions | A published version file cannot be edited or deleted; set `"yanked": true` to withdraw it. |
 | Manifest | `noyau-plugin.json` at that commit is valid, and its `id`, `version`, `license`, `noyau` and `permissions` match the entry. |
 | Licence | OSI-approved SPDX identifier. |
-| Source only | No binaries, no minified bundles, 5 MB per file, 20 MB in total. Images and fonts are allowed. |
+| Source only | No binaries, no minified bundles, 5 MB per file, 20 MB in total. |
+| Images | PNG, JPEG, WebP and AVIF only, under `ui/` or `assets/`, checked by their signature: 512 KB per image, 10 MB of images per version. SVG is read as text. |
 | Network | Every `network:<host>` permission has a reason in `plugin.json`. |
 | Reserved names | The `noyau-` prefix is reserved for plugins hosted by `github.com/getnoyau`. |
 
