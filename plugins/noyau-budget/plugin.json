@@ -1,7 +1,7 @@
 {
   "id": "noyau-budget",
   "name": "Budget",
-  "description": "Dépenses du mois, épargne, comptes bancaires reliés par Enable Banking, conseils et agent budget.",
+  "description": "Monthly spending, savings, bank accounts linked through Enable Banking, advice and a budget agent.",
   "repository": "https://github.com/getnoyau/noyau-budget",
   "maintainers": ["gniax"],
   "categories": ["home"],

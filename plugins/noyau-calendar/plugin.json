@@ -1,7 +1,7 @@
 {
   "id": "noyau-calendar",
-  "name": "Calendrier",
-  "description": "Agenda des tâches à échéance, abonnements iCal partageables entre comptes et export .ics.",
+  "name": "Calendar",
+  "description": "Calendar of tasks with due dates, iCal subscriptions shareable between accounts and .ics export.",
   "repository": "https://github.com/getnoyau/noyau-calendar",
   "maintainers": ["gniax"],
   "categories": ["productivity"],

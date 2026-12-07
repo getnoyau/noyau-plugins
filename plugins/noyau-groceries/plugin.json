@@ -1,7 +1,7 @@
 {
   "id": "noyau-groceries",
-  "name": "Courses",
-  "description": "Menus de la semaine, liste de courses partagée par le foyer, recettes importées et prix datés des magasins.",
+  "name": "Groceries",
+  "description": "Weekly menus, a shopping list shared by the household, imported recipes and dated store prices.",
   "repository": "https://github.com/getnoyau/noyau-groceries",
   "maintainers": ["gniax"],
   "categories": ["home"],

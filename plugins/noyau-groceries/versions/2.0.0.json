@@ -17,5 +17,7 @@
     "sharing",
     "notifications"
   ],
-  "publishedAt": "2026-12-03T00:00:00Z"
+  "publishedAt": "2026-12-03T00:00:00Z",
+  "contributes": {"devices": 1, "offline": 1, "schedules": 2, "settings": 1, "views": 1},
+  "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/></svg>"
 }
