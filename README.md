@@ -38,11 +38,15 @@ plugins/<id>/versions/<version>.json
   "license": "MIT",
   "noyau": ">=0.286.0",
   "permissions": ["notes:read", "network:api.example.org"],
-  "publishedAt": "2026-12-03T00:00:00Z"
+  "publishedAt": "2026-12-03T00:00:00Z",
+  "contributes": { "views": 1, "tools": 2 },
+  "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">…</svg>"
 }
 ```
 
-For a new version, add one more file under `versions/`. Earlier files never change.
+`contributes` counts each kind of contribution in the manifest (`views`, `widgets`, `tools`…), and `icon` is the text of the manifest's SVG icon (`null` without one, 16 KB max). Noyau shows them in its catalogue before installation. If they are wrong or missing, the check prints the exact values to paste.
+
+For a new version, add one more file under `versions/`. Earlier files never change, except to add or correct `contributes` and `icon`, which are checked again against the pinned commit.
 
 ## What the check verifies
 
@@ -51,7 +55,8 @@ The **Validate** workflow runs on every pull request. It uses the scripts of `ma
 | Rule | Detail |
 |---|---|
 | Ownership | Only logins listed in `maintainers` can change an entry. |
-| Immutable versions | A published version file cannot be edited or deleted; set `"yanked": true` to withdraw it. |
+| Immutable versions | A published version file cannot be edited or deleted; set `"yanked": true` to withdraw it. Only `contributes` and `icon` can be added or corrected later. |
+| What it adds | `contributes` and `icon` match the manifest and its SVG icon at that commit. |
 | Manifest | `noyau-plugin.json` at that commit is valid, and its `id`, `version`, `license`, `noyau` and `permissions` match the entry. |
 | Licence | OSI-approved SPDX identifier. |
 | Source only | No binaries, no minified bundles, 5 MB per file, 20 MB in total. |
