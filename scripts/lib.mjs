@@ -37,6 +37,23 @@ export function checkImage(rel, size, head) {
 }
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
 
+// Derived from the manifest at the pinned commit so Noyau can show what a plugin adds before installing it.
+// Re-checked against that commit whenever they change, so they are the only fields a published version may gain.
+export const DERIVED_FIELDS = ["contributes", "icon"];
+export const MAX_ICON_BYTES = 16 * 1024;
+const CONTRIBUTES_KEY = /^[a-zA-Z]{1,30}$/;
+
+// What the version file must say: contribution counts per kind, and the SVG icon text (null without one).
+export async function derivedFields(dir, manifest) {
+  const contributes = Object.fromEntries(Object.entries(manifest.contributes || {})
+    .map(([key, value]) => [key, Array.isArray(value) ? value.length : value ? 1 : 0]).filter(([, count]) => count).sort(([a], [b]) => a.localeCompare(b)));
+  let icon = null;
+  if (typeof manifest.icon === "string" && manifest.icon.toLowerCase().endsWith(".svg")) {
+    icon = (await fs.readFile(path.join(dir, manifest.icon), "utf8").catch(() => "")).trim() || null;
+  }
+  return { contributes, icon };
+}
+
 export function compareVersions(a, b) {
   const [x, y] = [SEMVER.exec(a), SEMVER.exec(b)];
   for (let i = 1; i <= 3; i += 1) if (Number(x[i]) !== Number(y[i])) return Number(x[i]) - Number(y[i]);
@@ -88,6 +105,9 @@ export function checkEntry(id, { meta, versions }) {
       if (String(permission).startsWith("network:") && !String(justified[String(permission).slice(8)] || "").trim()) errors.push(`${file}: ${permission} needs a reason in plugin.json "network".`);
     }
     if (Number.isNaN(Date.parse(version.publishedAt))) errors.push(`${file}: publishedAt must be an ISO date.`);
+    const counts = version.contributes;
+    if (counts !== undefined && (!counts || typeof counts !== "object" || Array.isArray(counts) || Object.entries(counts).some(([key, count]) => !CONTRIBUTES_KEY.test(key) || !Number.isInteger(count) || count < 1 || count > 1000))) errors.push(`${file}: contributes must map each contribution kind to a count.`);
+    if (version.icon !== undefined && version.icon !== null && (typeof version.icon !== "string" || !version.icon.startsWith("<svg") || Buffer.byteLength(version.icon) > MAX_ICON_BYTES)) errors.push(`${file}: icon must be the plugin's SVG text (16 KB max) or null.`);
   }
   return errors;
 }
@@ -106,6 +126,12 @@ export async function checkPackage(dir, id, version, { validateManifest }) {
   if (raw.noyau !== version.noyau) errors.push(`${id}@${version.version}: manifest noyau is "${raw.noyau}", entry says "${version.noyau}".`);
   const declared = [...new Set(raw.permissions || [])].sort().join(",");
   if (declared !== [...new Set(version.permissions || [])].sort().join(",")) errors.push(`${id}@${version.version}: permissions differ from the manifest (${declared || "none"}).`);
+  const expected = await derivedFields(dir, raw);
+  const sorted = (counts) => (counts && typeof counts === "object" ? JSON.stringify(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))) : String(counts));
+  if (sorted(version.contributes) !== sorted(expected.contributes) || (version.icon ?? null) !== expected.icon || version.icon === undefined) {
+    errors.push(`${id}@${version.version}: "contributes" and "icon" must describe the manifest at ${version.commit}; set them to ${JSON.stringify(expected)}.`);
+  }
+  if (expected.icon && Buffer.byteLength(expected.icon) > MAX_ICON_BYTES) errors.push(`${id}@${version.version}: ${raw.icon} is over 16 KB.`);
   let total = 0, images = 0;
   for (const file of await listFiles(dir)) {
     const stat = await fs.stat(file);
@@ -140,6 +166,8 @@ async function listFiles(dir) {
   return out;
 }
 
+const withoutMutable = (version) => Object.fromEntries(Object.entries(version).filter(([key]) => key !== "yanked" && !DERIVED_FIELDS.includes(key)));
+
 // Changes that only the plugin's maintainers may make, and versions that can never be rewritten.
 export function checkChange(base, head, author) {
   const errors = [];
@@ -152,20 +180,21 @@ export function checkChange(base, head, author) {
     for (const old of before?.versions || []) {
       const now = entry.versions.find((version) => version.file === old.file);
       if (!now) errors.push(`plugins/${id}/versions/${old.file}: published versions cannot be removed (mark them "yanked": true instead).`);
-      else if (JSON.stringify({ ...now, yanked: undefined }) !== JSON.stringify({ ...old, yanked: undefined })) errors.push(`plugins/${id}/versions/${old.file}: published versions are immutable.`);
+      else if (JSON.stringify(withoutMutable(now)) !== JSON.stringify(withoutMutable(old))) errors.push(`plugins/${id}/versions/${old.file}: published versions are immutable.`);
     }
   }
   for (const id of Object.keys(base)) if (!head[id]) errors.push(`plugins/${id}: removing a plugin is done by the catalogue maintainers.`);
   return errors;
 }
 
-// Versions added or changed by a pull request: only these need their package checked.
+// Versions added or changed by a pull request (commit or derived fields): only these need their package checked.
 export function changedVersions(base, head) {
   const out = [];
   for (const [id, entry] of Object.entries(head)) {
     for (const version of entry.versions) {
       const old = base[id]?.versions.find((item) => item.file === version.file);
-      if (!old || old.commit !== version.commit) out.push({ id, version: { ...version, repository: entry.meta.repository } });
+      const derivedChanged = old && DERIVED_FIELDS.some((key) => JSON.stringify(old[key]) !== JSON.stringify(version[key]));
+      if (!old || old.commit !== version.commit || derivedChanged) out.push({ id, version: { ...version, repository: entry.meta.repository } });
     }
   }
   return out;
@@ -179,7 +208,10 @@ export function buildIndex(catalog) {
     if (!listed.length) continue;
     plugins[id] = {
       name: meta.name, description: meta.description, repository: meta.repository, categories: meta.categories, maintainers: meta.maintainers,
-      versions: listed.map((version) => ({ version: version.version, source: { git: `${meta.repository}.git`, commit: version.commit }, license: version.license, noyau: version.noyau, permissions: version.permissions, publishedAt: version.publishedAt })),
+      versions: listed.map((version) => ({
+        version: version.version, source: { git: `${meta.repository}.git`, commit: version.commit }, license: version.license, noyau: version.noyau, permissions: version.permissions, publishedAt: version.publishedAt,
+        ...(version.contributes ? { contributes: version.contributes } : {}), ...(version.icon ? { icon: version.icon } : {}),
+      })),
     };
   }
   return { format: 1, plugins };

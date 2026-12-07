@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { buildIndex, changedVersions, checkChange, checkEntry, checkImage, checkPackage, compareVersions, readCatalog, serializeIndex, signIndex, verifyIndex } from "./lib.mjs";
+import { buildIndex, changedVersions, checkChange, checkEntry, checkImage, checkPackage, compareVersions, derivedFields, readCatalog, serializeIndex, signIndex, verifyIndex } from "./lib.mjs";
 
 const COMMIT = "c".repeat(40);
 const meta = (extra = {}) => ({ id: "standup", name: "Standup", description: "Daily standup notes.", repository: "https://github.com/atlas/noyau-standup", maintainers: ["atlas"], categories: ["productivity"], network: { "api.example.org": "Posts the summary to the team chat." }, ...extra });
@@ -64,7 +64,7 @@ test("package: manifest must match the entry; binaries, minified code and size a
   await fs.mkdir(path.join(dir, "ui"));
   await fs.writeFile(path.join(dir, "ui", "icon.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]));
   const validateManifest = (raw, options) => ({ errors: raw.id.startsWith("noyau-") && !options.official ? ["reserved"] : [] });
-  assert.deepEqual(await checkPackage(dir, "standup", version(), { validateManifest }), []);
+  assert.deepEqual(await checkPackage(dir, "standup", version({ contributes: {}, icon: null }), { validateManifest }), []);
   await fs.writeFile(path.join(dir, "tool.exe"), Buffer.from([0x4d, 0x5a, 0]));
   await fs.writeFile(path.join(dir, "bundle.js"), `${"x".repeat(3000)}\n`);
   const errors = await checkPackage(dir, "standup", version({ version: "1.0.1", permissions: [] }), { validateManifest });
@@ -93,4 +93,32 @@ test("images: raster formats under ui/ or assets/, real signature, 512 KB each, 
   assert.ok(errors.some((error) => /images are over 10 MB/.test(error)));
   assert.ok(errors.some((error) => /font\.woff2 looks binary/.test(error)));
   assert.ok(!errors.some((error) => /logo\.svg/.test(error)));
+});
+
+const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>';
+
+test("derived fields: contributes and icon must describe the manifest at the pinned commit", async (t) => {
+  const dir = await tempDir(t);
+  const manifest = { manifestVersion: 1, id: "standup", version: "1.0.0", license: "MIT", noyau: ">=0.286.0", permissions: ["notes:read"], icon: "icon.svg", contributes: { views: [{ id: "main" }], tools: [{ name: "a" }, { name: "b" }], offline: true, widgets: [] } };
+  await fs.writeFile(path.join(dir, "noyau-plugin.json"), JSON.stringify(manifest));
+  await fs.writeFile(path.join(dir, "icon.svg"), `${ICON}\n`);
+  assert.deepEqual(await derivedFields(dir, manifest), { contributes: { offline: 1, tools: 2, views: 1 }, icon: ICON });
+  const validateManifest = () => ({ errors: [] });
+  assert.deepEqual(await checkPackage(dir, "standup", version({ contributes: { views: 1, tools: 2, offline: 1 }, icon: ICON }), { validateManifest }), [], "key order does not matter");
+  const missing = await checkPackage(dir, "standup", version(), { validateManifest });
+  assert.match(missing.join(), /set them to \{"contributes":\{"offline":1,"tools":2,"views":1\}/, "the error gives the exact value to paste");
+  assert.match((await checkPackage(dir, "standup", version({ contributes: { views: 3, tools: 2, offline: 1 }, icon: ICON }), { validateManifest })).join(), /must describe the manifest/);
+  assert.match((await checkPackage(dir, "standup", version({ contributes: { views: 1, tools: 2, offline: 1 }, icon: "<svg/>" }), { validateManifest })).join(), /must describe the manifest/);
+  assert.match(checkEntry("standup", { meta: meta(), versions: [version({ contributes: { views: 0 }, icon: "<script/>" })] }).join(), /contributes must map.*icon must be/s);
+});
+
+test("derived fields: may be added to a published version, are re-checked, and reach the index", () => {
+  const base = { standup: { meta: meta(), versions: [version()] } };
+  const head = { standup: { meta: meta(), versions: [version({ contributes: { views: 1 }, icon: ICON })] } };
+  assert.deepEqual(checkChange(base, head, "atlas"), []);
+  assert.deepEqual(changedVersions(base, head).map(({ version: item }) => item.version), ["1.0.0"]);
+  assert.deepEqual(changedVersions(head, head), []);
+  const [listed] = buildIndex(head).plugins.standup.versions;
+  assert.deepEqual([listed.contributes, listed.icon], [{ views: 1 }, ICON]);
+  assert.equal("icon" in buildIndex(base).plugins.standup.versions[0], false);
 });
