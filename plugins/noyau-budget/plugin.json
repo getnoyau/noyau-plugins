@@ -3,7 +3,7 @@
   "name": "Budget",
   "description": "Monthly spending, savings, bank accounts linked through Enable Banking, advice and a budget agent.",
   "repository": "https://github.com/getnoyau/noyau-budget",
-  "maintainers": ["gniax"],
+  "maintainers": ["getnoyau"],
   "categories": ["home"],
   "network": { "*.enablebanking.com": "Enable Banking API (bank list, sign-in, account reading), with the account's own application key." }
 }

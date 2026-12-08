@@ -3,7 +3,7 @@
   "name": "Groceries",
   "description": "Weekly menus, a shopping list shared by the household, imported recipes and dated store prices.",
   "repository": "https://github.com/getnoyau/noyau-groceries",
-  "maintainers": ["gniax"],
+  "maintainers": ["getnoyau"],
   "categories": ["home"],
   "network": { "*": "Open Prices API, store leaflets and price pages, and the public page of a recipe link the user pastes." }
 }
