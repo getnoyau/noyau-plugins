@@ -71,6 +71,16 @@ test("package: manifest must match the entry; binaries, minified code and size a
   for (const pattern of [/tool\.exe looks binary/, /bundle\.js looks minified/, /manifest version/, /permissions differ/]) assert.ok(errors.some((error) => pattern.test(error)), pattern.source);
 });
 
+test("package: links are refused", async (t) => {
+  const dir = await tempDir(t);
+  const manifest = { manifestVersion: 1, id: "standup", version: "1.0.0", license: "MIT", noyau: ">=0.286.0", permissions: ["notes:read"] };
+  await fs.writeFile(path.join(dir, "noyau-plugin.json"), JSON.stringify(manifest));
+  await fs.writeFile(path.join(dir, "server.js"), "export default {};\n");
+  await fs.symlink("server.js", path.join(dir, "linked.js"));
+  const errors = await checkPackage(dir, "standup", version(), { validateManifest: () => ({ errors: [] }) });
+  assert.ok(errors.some((error) => /linked\.js is not a regular file/.test(error)), errors.join("\n"));
+});
+
 test("images: raster formats under ui/ or assets/, real signature, 512 KB each, 10 MB in all", async (t) => {
   const webp = Buffer.concat([Buffer.from("RIFF\0\0\0\0WEBP", "latin1"), Buffer.alloc(8)]);
   const avif = Buffer.concat([Buffer.from("\0\0\0\x1cftypavif", "latin1"), Buffer.alloc(8)]);

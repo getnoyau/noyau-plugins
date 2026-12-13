@@ -134,8 +134,9 @@ export async function checkPackage(dir, id, version, { validateManifest }) {
   if (expected.icon && Buffer.byteLength(expected.icon) > MAX_ICON_BYTES) errors.push(`${id}@${version.version}: ${raw.icon} is over 16 KB.`);
   let total = 0, images = 0;
   for (const file of await listFiles(dir)) {
-    const stat = await fs.stat(file);
+    const stat = await fs.lstat(file);
     const rel = path.relative(dir, file);
+    if (!stat.isFile()) { errors.push(`${id}@${version.version}: ${rel} is not a regular file; links are not allowed.`); continue; }
     total += stat.size;
     if (stat.size > MAX_FILE_BYTES) errors.push(`${id}@${version.version}: ${rel} is over 5 MB.`);
     const ext = path.extname(rel).toLowerCase();

@@ -10,7 +10,7 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "@noyau/plugin-sdk": "github:getnoyau/noyau-plugin-sdk#v0.3.2"
+    "@getnoyau/plugin-sdk": "^0.4.0"
   },
   "engines": { "node": ">=20" }
 }

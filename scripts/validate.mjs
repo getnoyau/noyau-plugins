@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { validateManifest } from "@noyau/plugin-sdk/manifest";
+import { validateManifest } from "@getnoyau/plugin-sdk/manifest";
 import { changedVersions, checkChange, checkEntry, checkPackage, readCatalog } from "./lib.mjs";
 
 const option = (name, fallback) => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback;
