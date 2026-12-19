@@ -54,7 +54,7 @@ The **Validate** workflow runs on every pull request. It uses the scripts of `ma
 
 | Rule | Detail |
 |---|---|
-| Ownership | Only logins listed in `maintainers` can change an entry. |
+| Ownership | Only logins listed in `maintainers` can change an entry. When `maintainers` lists `getnoyau`, the organization that owns this catalogue, its members can, and so can a pull request whose branch is in this repository rather than in a fork. |
 | Immutable versions | A published version file cannot be edited or deleted; set `"yanked": true` to withdraw it. Only `contributes` and `icon` can be added or corrected later. |
 | What it adds | `contributes` and `icon` match the manifest and its SVG icon at that commit. |
 | Manifest | `noyau-plugin.json` at that commit is valid, and its `id`, `version`, `license`, `noyau` and `permissions` match the entry. |
