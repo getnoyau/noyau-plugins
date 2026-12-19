@@ -1,0 +1,15 @@
+{
+  "id": "noyau-social",
+  "name": "Social",
+  "description": "Followers, engagement and their evolution for the social accounts of each project. Reads only, never posts.",
+  "repository": "https://github.com/getnoyau/noyau-plugin-social",
+  "maintainers": [
+    "getnoyau"
+  ],
+  "categories": [
+    "communication"
+  ],
+  "network": {
+    "api.zernio.com": "Zernio API, read only (profiles, accounts, daily figures), with the account's own key."
+  }
+}
