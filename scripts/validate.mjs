@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pull request check: node scripts/validate.mjs [--base origin/main]. Reads catalogue files, fetches each new pinned
-// commit and inspects it; plugin code is never executed. PR_AUTHOR (GitHub login) enables the maintainer check.
+// commit and inspects it; plugin code is never executed. PR_AUTHOR (GitHub login) enables the maintainer check;
+// PR_AUTHOR_ASSOCIATION, PR_OWN_BRANCH (head branch in this repository, not a fork) and CATALOGUE_ORGANIZATION let members of that organization maintain its entries.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -35,7 +36,7 @@ try {
   const head = await readCatalog(root);
   for (const [id, entry] of Object.entries(head)) errors.push(...checkEntry(id, entry));
   const before = await baseCatalog(tmp);
-  if (process.env.PR_AUTHOR) errors.push(...checkChange(before, head, process.env.PR_AUTHOR));
+  if (process.env.PR_AUTHOR) errors.push(...checkChange(before, head, process.env.PR_AUTHOR, { association: process.env.PR_AUTHOR_ASSOCIATION, ownBranch: process.env.PR_OWN_BRANCH === "true", organization: process.env.CATALOGUE_ORGANIZATION }));
   for (const { id, version } of changedVersions(before, head)) {
     const dir = path.join(tmp, `${id}-${version.version}`);
     try { await fetchCommit(version.repository, version.commit, dir); } catch (error) { errors.push(`${id}@${version.version}: cannot fetch ${version.commit} from ${version.repository} (${String(error.stderr || error.message).trim().split("\n").at(-1)}).`); continue; }

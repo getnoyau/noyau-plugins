@@ -169,15 +169,21 @@ async function listFiles(dir) {
 
 const withoutMutable = (version) => Object.fromEntries(Object.entries(version).filter(([key]) => key !== "yanked" && !DERIVED_FIELDS.includes(key)));
 
+// An organization cannot open a pull request: its members do, or whoever can push a branch to the catalogue itself
+// (GitHub hides private members). Both signals only speak for the organization that owns the catalogue, so any other
+// organization listed as maintainer gives no right here.
+const ORGANIZATION_ASSOCIATIONS = new Set(["OWNER", "MEMBER"]);
+
 // Changes that only the plugin's maintainers may make, and versions that can never be rewritten.
-export function checkChange(base, head, author) {
+export function checkChange(base, head, author, { association = "", ownBranch = false, organization = "" } = {}) {
+  const logins = [author, ownBranch === true || ORGANIZATION_ASSOCIATIONS.has(association) ? organization : ""].filter(Boolean).map((login) => String(login).toLowerCase());
   const errors = [];
   for (const [id, entry] of Object.entries(head)) {
     const before = base[id];
     const touched = !before || JSON.stringify(before.meta) !== JSON.stringify(entry.meta) || JSON.stringify(before.versions) !== JSON.stringify(entry.versions);
     if (!touched) continue;
     const owners = (before || entry).meta?.maintainers || [];
-    if (!owners.map((login) => String(login).toLowerCase()).includes(String(author || "").toLowerCase())) errors.push(`plugins/${id}: only its maintainers (${owners.join(", ") || "none"}) can change it; ${author || "unknown"} is not listed.`);
+    if (!owners.some((login) => logins.includes(String(login).toLowerCase()))) errors.push(`plugins/${id}: only its maintainers (${owners.join(", ") || "none"}) can change it; ${author || "unknown"} is not listed.`);
     for (const old of before?.versions || []) {
       const now = entry.versions.find((version) => version.file === old.file);
       if (!now) errors.push(`plugins/${id}/versions/${old.file}: published versions cannot be removed (mark them "yanked": true instead).`);
