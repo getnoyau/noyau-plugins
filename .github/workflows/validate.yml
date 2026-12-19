@@ -31,3 +31,5 @@ jobs:
       - run: node trusted/scripts/validate.mjs --root pr --base origin/${{ github.base_ref }}
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          CATALOGUE_ORGANIZATION: ${{ github.event.repository.owner.type == 'Organization' && github.repository_owner || '' }}
