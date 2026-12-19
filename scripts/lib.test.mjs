@@ -40,7 +40,7 @@ test("changes: only maintainers, published versions immutable, yanking allowed",
 test("changes: members of the catalogue's organization maintain its entries", () => {
   const entry = (maintainers) => ({ standup: { meta: meta({ maintainers }), versions: [version()] } });
   const next = (maintainers) => ({ standup: { meta: meta({ maintainers }), versions: [version(), version({ file: "1.1.0.json", version: "1.1.0" })] } });
-  const check = (maintainers, author, association, organization = "acme") => checkChange(entry(maintainers), next(maintainers), author, { association, organization });
+  const check = (maintainers, author, association, organization = "acme", ownBranch = false) => checkChange(entry(maintainers), next(maintainers), author, { association, organization, ownBranch });
   for (const association of ["MEMBER", "OWNER"]) assert.deepEqual(check(["Acme"], "robin", association), []);
   assert.deepEqual(checkChange({}, next(["acme"]), "robin", { association: "MEMBER", organization: "acme" }), [], "new entry");
   for (const association of ["CONTRIBUTOR", "COLLABORATOR", "FIRST_TIME_CONTRIBUTOR", "NONE", "", undefined]) assert.match(check(["acme"], "mallory", association).join(), /only its maintainers/, String(association));
@@ -48,6 +48,11 @@ test("changes: members of the catalogue's organization maintain its entries", ()
   assert.match(check(["globex"], "robin", "MEMBER").join(), /only its maintainers/);
   assert.match(check(["atlas"], "robin", "MEMBER").join(), /only its maintainers/);
   assert.match(check(["acme"], "robin", "MEMBER", "").join(), /only its maintainers/);
+  // A private member looks like an outsider, but their branch is in the catalogue itself.
+  assert.deepEqual(check(["acme"], "robin", "CONTRIBUTOR", "acme", true), []);
+  assert.match(check(["globex"], "robin", "CONTRIBUTOR", "acme", true).join(), /only its maintainers/);
+  assert.match(check(["atlas"], "robin", "CONTRIBUTOR", "acme", true).join(), /only its maintainers/);
+  assert.match(check(["acme"], "mallory", "CONTRIBUTOR", "acme", "false").join(), /only its maintainers/);
   // Personal maintainers work as before, whatever their association.
   assert.deepEqual(check(["atlas"], "Atlas", "NONE"), []);
   assert.deepEqual(checkChange(entry(["atlas"]), next(["atlas"]), "atlas"), []);
