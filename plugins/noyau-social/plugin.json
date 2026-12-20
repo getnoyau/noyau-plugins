@@ -11,6 +11,11 @@
   ],
   "network": {
     "api.zernio.com": "Zernio API, with the account's own key: reads profiles, figures, recent posts and trends, and sends the posts and files the user schedules.",
+    "graph.instagram.com": "Official Instagram API, with the token the user creates: reads the followers and figures of that account, and renews the token. Read only.",
+    "graph.facebook.com": "Official Facebook API, with the user's token: reads the followers, posts and figures of the Pages they manage. Read only.",
+    "www.googleapis.com": "YouTube Data API, with the user's Google key: reads the public figures of the YouTube channels they follow. Read only.",
+    "api.x.com": "Official X API, with the user's token: reads the public figures of the X accounts they follow, once a day at most. Read only.",
+    "api.twitterapis.com": "TwitterAPIs, with the user's key: reads the public figures of the X accounts they follow, once a day at most. Read only.",
     "media.zernio.com": "Reads the pictures of the files already sent to Zernio, to show them in the calendar.",
     "*.r2.cloudflarestorage.com": "Receives large photos and videos the user picks for a post, at the upload address Zernio gives.",
     "*.cdninstagram.com": "Reads the pictures of your Instagram posts and profile, to show them in the plugin. Nothing is sent.",
