@@ -16,6 +16,8 @@
     "www.googleapis.com": "YouTube Data API, with the user's Google key: reads the public figures of the YouTube channels they follow. Read only.",
     "api.x.com": "Official X API, with the user's token: reads the public figures of the X accounts they follow, once a day at most. Read only.",
     "api.twitterapis.com": "TwitterAPIs, with the user's key: reads the public figures of the X accounts they follow, once a day at most. Read only.",
+    "api.buffer.com": "Buffer API, with the user's own key: reads their channels, posts and results, and sends the posts the user schedules.",
+    "uploads.buffer.com": "Receives the photos and videos the user picks for a post sent with Buffer.",
     "media.zernio.com": "Reads the pictures of the files already sent to Zernio, to show them in the calendar.",
     "*.r2.cloudflarestorage.com": "Receives large photos and videos the user picks for a post, at the upload address Zernio gives.",
     "*.cdninstagram.com": "Reads the pictures of your Instagram posts and profile, to show them in the plugin. Nothing is sent.",
