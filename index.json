@@ -145,6 +145,55 @@
           "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/></svg>"
         }
       ]
+    },
+    "noyau-social": {
+      "name": "Social",
+      "description": "Figures, publishing calendar, profile preview, brand page, audit and trends for the social accounts of each project. Publishes only the posts you schedule, through a service you connect.",
+      "repository": "https://github.com/getnoyau/noyau-plugin-social",
+      "categories": [
+        "communication"
+      ],
+      "maintainers": [
+        "getnoyau"
+      ],
+      "versions": [
+        {
+          "version": "0.3.0",
+          "source": {
+            "git": "https://github.com/getnoyau/noyau-plugin-social.git",
+            "commit": "194bc637b12514f554a905c6b8fa392991b88bcf"
+          },
+          "license": "MIT",
+          "noyau": ">=0.339.0",
+          "permissions": [
+            "projects:read",
+            "projects:links",
+            "projects:brand",
+            "secrets:account",
+            "schedules",
+            "storage:large",
+            "web:read",
+            "ai:complete",
+            "files:device",
+            "media:thumbnail",
+            "notifications",
+            "network:api.zernio.com",
+            "network:media.zernio.com",
+            "network:*.r2.cloudflarestorage.com",
+            "network:*.cdninstagram.com",
+            "network:*.fbcdn.net",
+            "network:*.tiktokcdn.com",
+            "network:*.tiktokcdn-us.com",
+            "network:*.tiktokcdn-eu.com"
+          ],
+          "publishedAt": "2026-12-20T11:59:39Z",
+          "contributes": {
+            "schedules": 3,
+            "views": 1
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.25\"/><path d=\"M3 19.5c.4-3.4 2.8-5.5 6-5.5 1.3 0 2.5.35 3.5 1\"/><path d=\"M14 19.5l2.8-3 2 1.7L22 14.5\"/></svg>"
+        }
+      ]
     }
   }
 }
