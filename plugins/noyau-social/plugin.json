@@ -1,7 +1,7 @@
 {
   "id": "noyau-social",
   "name": "Social",
-  "description": "Followers, engagement and their evolution for the social accounts of each project. Reads only, never posts.",
+  "description": "Figures, publishing calendar, profile preview, brand page, audit and trends for the social accounts of each project. Publishes only the posts you schedule, through a service you connect.",
   "repository": "https://github.com/getnoyau/noyau-plugin-social",
   "maintainers": [
     "getnoyau"
@@ -10,6 +10,13 @@
     "communication"
   ],
   "network": {
-    "api.zernio.com": "Zernio API, read only (profiles, accounts, daily figures), with the account's own key."
+    "api.zernio.com": "Zernio API, with the account's own key: reads profiles, figures, recent posts and trends, and sends the posts and files the user schedules.",
+    "media.zernio.com": "Reads the pictures of the files already sent to Zernio, to show them in the calendar.",
+    "*.r2.cloudflarestorage.com": "Receives large photos and videos the user picks for a post, at the upload address Zernio gives.",
+    "*.cdninstagram.com": "Reads the pictures of your Instagram posts and profile, to show them in the plugin. Nothing is sent.",
+    "*.fbcdn.net": "Reads the pictures of your Instagram and Facebook posts and profile, to show them in the plugin. Nothing is sent.",
+    "*.tiktokcdn.com": "Reads the pictures of your TikTok posts and profile, to show them in the plugin. Nothing is sent.",
+    "*.tiktokcdn-us.com": "Reads the pictures of your TikTok posts and profile, to show them in the plugin. Nothing is sent.",
+    "*.tiktokcdn-eu.com": "Reads the pictures of your TikTok posts and profile, to show them in the plugin. Nothing is sent."
   }
 }
