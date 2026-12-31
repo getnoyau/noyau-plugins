@@ -14,6 +14,7 @@
     "graph.instagram.com": "Official Instagram API, with the token the user creates: reads the followers and figures of that account, renews the token, and publishes the posts the user schedules.",
     "graph.facebook.com": "Official Facebook and Instagram APIs, with the user's token: reads the followers, posts and figures of the Pages and Instagram accounts they manage, publishes the posts the user schedules, and removes from Facebook a planned post the user cancels or changes.",
     "rupload.facebook.com": "Receives the videos of the posts the user schedules on their own Instagram account and Facebook Pages.",
+    "graph.threads.com": "Official Threads API, with the token the user creates: reads the followers, posts and figures of that account, renews the token, and publishes the posts the user schedules.",
     "www.googleapis.com": "YouTube Data API, with the user's Google key: reads the public figures of the YouTube channels they follow. Read only.",
     "api.x.com": "Official X API, with the user's token: reads the public figures of the X accounts they follow, once a day at most. Read only.",
     "api.twitterapis.com": "TwitterAPIs, with the user's key: reads the public figures of the X accounts they follow, once a day at most. Read only.",
